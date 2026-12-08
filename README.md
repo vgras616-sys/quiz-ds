@@ -8,6 +8,8 @@ Appli de révision pour téléphone, publiée avec GitHub Pages. Une page par DS
 |---|---|---|
 | Procédés de fabrication | `procedes-fabrication.html` | Quiz (moteur commun `quiz.js`, questions dans `data/procedes-fabrication.js`) |
 | Supply Chain Management | `supply-chain.html` | Quiz (moteur commun `quiz.js`, questions dans `data/supply-chain.js`) |
+| Thermodynamique | `thermodynamique.html` | Quiz (moteur commun `quiz.js`, questions dans `data/thermodynamique.js`) |
+| Thermodynamique — DS blancs | `thermodynamique-dsblanc.html` | Exercices de calcul chronométrés, points négatifs (moteur copié de Green Belt, données dans `data/thermodynamique-dsblanc.js`) |
 | Green Belt Lean Six Sigma | `green-belt.html` | DS blancs chronométrés avec points négatifs + entraînement par chapitre (`green-belt-app.js`, questions dans `data/green-belt.js`) |
 
 ## Structure

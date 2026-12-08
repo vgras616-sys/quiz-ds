@@ -8,6 +8,7 @@
 <script>window.QZS={};</script>
 <script src="data/procedes-fabrication.js"></script><script>QZS[QUIZ.id]=QUIZ;</script>
 <script src="data/supply-chain.js"></script><script>QZS[QUIZ.id]=QUIZ;</script>
+<script src="data/thermodynamique.js"></script><script>QZS[QUIZ.id]=QUIZ;</script>
 <script>
 const KEY="dsPasses";
 function get(){try{return JSON.parse(localStorage.getItem(KEY)||"[]")}catch(e){return []}}
@@ -15,7 +16,7 @@ function set(v){try{localStorage.setItem(KEY,JSON.stringify(v))}catch(e){}}
 const QZ={};
 function qk(t){let h=0;for(let i=0;i<t.length;i++)h=(h*31+t.charCodeAt(i))|0;return String(h)}
 function gbMastery(d){
-  let m={};try{m=(JSON.parse(localStorage.getItem('gb-dsblanc-v1')||'{}').mast)||{}}catch(e){}
+  let m={};try{m=(JSON.parse(localStorage.getItem(d.lsk||'gb-dsblanc-v1')||'{}').mast)||{}}catch(e){}
   let seen=0,pts=0;Object.keys(m).forEach(k=>{if(m[k].seen){seen++;pts+=(m[k].lw?0:Math.min(2,m[k].streak))}});
   return {seen,pts,total:d.count};
 }
