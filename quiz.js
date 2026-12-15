@@ -58,6 +58,19 @@ function buildPrompt(){
   Object.keys(byCh).forEach(c=>{t+=`\n## ${CH[c]}\n`;byCh[c].forEach(w=>{t+=`- Q : ${w.item[1]}\n  Ma réponse : ${w.picked}\n  Bonne réponse : ${w.item[2]}\n  Rappel : ${w.item[4]}\n`})});
   return t;
 }
+function buildBilan(){
+  const {pool,score,wrong}=state,st=stats();
+  let seen=0,pts=0;const chs=CH.map(()=>({seen:0,pts:0,tot:0}));
+  Q.forEach(q=>{const c=chs[q[0]];c.tot++;const v=st[qk(q[1])];if(v!==undefined){const m=Math.min(2,v);seen++;pts+=m;c.seen++;c.pts+=m}});
+  const pct=seen?Math.round(pts/(2*seen)*100):0,cov=Q.length?Math.round(seen/Q.length*100):0;
+  const byCh={};wrong.forEach(w=>{byCh[w.item[0]]=(byCh[w.item[0]]||0)+1});
+  const d=new Date().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+  let t=`Bilan de quiz pour mon plan de révisions (jusqu'au 20 février 2027)\nMatière : ${D.title}\nDate : ${d}\nTest du jour : ${score}/${pool.length} (${Math.round(score/pool.length*100)} %)\nMaîtrise de la matière : ${pct} % (${seen}/${Q.length} questions vues, couverture ${cov} %)\n`;
+  const lines=chs.map((c,i)=>c.seen?`- ${CH[i]} : ${Math.round(c.pts/(2*c.seen)*100)} % maîtrisé (${c.seen}/${c.tot} vues)`+(byCh[i]?`, ${byCh[i]} erreur${byCh[i]>1?'s':''} aujourd'hui`:''):null).filter(Boolean);
+  if(lines.length)t+=`Par chapitre :\n${lines.join('\n')}\n`;
+  t+=`Ajuste mon plan de révisions en conséquence.`;
+  return t;
+}
 function copy(t){
   return (navigator.clipboard&&navigator.clipboard.writeText?navigator.clipboard.writeText(t):Promise.reject()).catch(()=>{
     const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy')}catch(e){}ta.remove();
@@ -75,10 +88,12 @@ function end(){
     <button class="btn" id="rw" style="margin-bottom:10px">Refaire mes erreurs</button>`:`<div class="card"><p class="center">Aucune erreur, rien à résumer 👌</p></div>`;
   app.innerHTML=`<div class="card"><h2>Résultat</h2><div class="score">${score}/${pool.length}</div>
   <p class="center">${pct}% — ${pct>=80?'Solide.':pct>=60?'Pas mal, revois les erreurs.':'À retravailler, refais les erreurs.'}</p></div>${point}
+  <div class="card"><h2>Bilan pour ton plan de révisions</h2><p class="sub">Copie le bilan, puis colle-le dans la session « coach d'organisation ».</p><button class="btn" id="cb">Copier le bilan pour mon coach</button></div>
   <button class="btn sec" id="hm">Recommencer</button><a class="btn sec" href="./">Retour aux matières</a>`;
   if(wrong.length){document.getElementById('rw').onclick=()=>start(shuffle(wrong.map(w=>w.item)));
     const cp=document.getElementById('cp');cp.onclick=()=>copy(buildPrompt()).then(()=>{cp.textContent='Copié ✔ — colle-le dans Claude'})}
   document.getElementById('hm').onclick=home;
+  const cb=document.getElementById('cb');cb.onclick=()=>copy(buildBilan()).then(()=>{cb.textContent='Copié ✔ — colle-le dans la session coach'});
 }
 home();
 })();

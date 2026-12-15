@@ -197,6 +197,7 @@ function finish(timeUp){
   <section class="card"><h2>Par chapitre</h2>${Object.keys(bych).map(k=>{const b=bych[k];const p=Math.max(0,b.pts)/b.max*100;return`<div class="cb"><div class="cbt"><span>${esc(CH[k].title)}</span><span class="mono">${b.ok}✓ ${b.ko}✗ ${b.bl}–</span></div><div class="meter"><i class="${lvl(p)}" style="width:${p}%"></i></div></div>`}).join('')}</section>
   <div class="nav col">
     ${errs.length?`<button class="btn primary wide" id="again">Refaire mes ${errs.length} erreur${errs.length>1?'s':''}</button><button class="btn wide" id="copy">Copier une demande de résumé de cours</button>`:''}
+    <button class="btn wide" id="cbil">Copier le bilan pour mon coach</button>
     <button class="btn wide" id="new">Nouveau DS blanc</button>
   </div>
   <section class="card"><h2>Correction</h2>
@@ -214,7 +215,26 @@ function finish(timeUp){
     const ok=()=>{cp.textContent='Copié ✓'};
     if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,()=>fallback(txt,ok));else fallback(txt,ok);
   };
+  const cb=document.getElementById('cbil');cb.onclick=()=>{
+    const txt=coachBilan(note,noteSans,nok,nko,nbl,bych);
+    const ok=()=>{cb.textContent='Copié ✓ — colle-le dans la session coach'};
+    if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(txt).then(ok,()=>fallback(txt,ok));else fallback(txt,ok);
+  };
   window.scrollTo(0,0);
+}
+function coachBilan(note,noteSans,nok,nko,nbl,bych){
+  let seen=0,pts=0;ALL.forEach(q=>{const m=mem.mast[q.id];if(m&&m.seen){seen++;pts+=(m.lw?0:Math.min(2,m.streak))}});
+  const pct=seen?Math.round(pts/(2*seen)*100):0,cov=ALL.length?Math.round(seen/ALL.length*100):0;
+  const d=new Date().toLocaleString('fr-FR',{dateStyle:'short',timeStyle:'short'});
+  let t=`Bilan de DS blanc pour mon plan de révisions (jusqu'au 20 février 2027)\nMatière : Thermodynamique (DS blancs de calcul)\nTest : ${S.label}\nDate : ${d}\n`;
+  t+=S.mode==='exam'?`Note : ${fmt(note)} / 20 (sans malus : ${fmt(noteSans)} / 20) — ${nok} justes, ${nko} fausses, ${nbl} passées\n`:`Entraînement : ${nok} justes, ${nko} fausses, ${nbl} passées (note indicative ${fmt(note)} / 20)\n`;
+  t+=`Maîtrise de la matière : ${pct} % (${seen}/${ALL.length} questions vues, couverture ${cov} %)\nCe test, par chapitre :\n`+Object.keys(bych).map(k=>`- ${CH[k].title} : ${bych[k].ok} justes, ${bych[k].ko} fausses, ${bych[k].bl} passées`).join('\n')+'\n';
+  const cum=BANK.map(c=>{const s=chStats(c.id);return s.seen?`- ${c.title} : ${s.pct} % maîtrisées parmi les ${s.seen}/${s.tot} vues`:null}).filter(Boolean);
+  if(cum.length)t+=`Cumul par chapitre :\n${cum.join('\n')}\n`;
+  const h=mem.hist.slice(0,3).map(x=>`${x.d} ${x.l} : ${fmt(x.n)} / 20`);
+  if(h.length)t+=`Derniers DS blancs :\n${h.map(x=>'- '+x).join('\n')}\n`;
+  t+=`Ajuste mon plan de révisions en conséquence.`;
+  return t;
 }
 function fallback(t,ok){const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();try{document.execCommand('copy');ok()}catch(e){}ta.remove()}
 

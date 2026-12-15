@@ -33,3 +33,4 @@ Appli de révision pour téléphone, publiée avec GitHub Pages. Une page par DS
 - Tirage pondéré : questions ratées (×4), jamais vues (×3), en cours (×2), maîtrisées (×1).
 - DS blanc Green Belt : bonne réponse = + points de la question (1 à 3), mauvaise = − une fraction (⅓ par défaut, réglable), question passée = 0, note ramenée sur 20.
 - La progression est enregistrée dans le navigateur du téléphone (localStorage).
+- Bilan pour le coach : à la fin de chaque quiz et de chaque DS blanc, le bouton « Copier le bilan pour mon coach » copie un texte prêt à coller dans la session « coach d'organisation » (matière, score ou note, maîtrise globale et par chapitre, erreurs du jour).
