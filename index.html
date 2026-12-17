@@ -3,7 +3,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#2f5d8a">
 <title>Révisions DS</title><link rel="stylesheet" href="style.css"><style>.mast{margin:0 0 12px}.mast .l{display:flex;justify-content:space-between;font-size:13px;margin-bottom:4px}.mast .b{height:10px;background:var(--line);border-radius:5px;overflow:hidden}.mast .b i{display:block;height:100%;border-radius:5px;transition:width .3s}.lv0{background:#d64545}.lv1{background:#f0932b}.lv2{background:#2e9d5b}.t0{color:#d64545}.t1{color:#e08416}.t2{color:#2e9d5b}.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}</style></head>
-<body><div class="wrap"><h1>Révisions DS</h1><p class="sub">Matières à travailler</p><div id="list"></div><div id="done"></div></div>
+<body><div class="wrap"><h1>Révisions DS</h1><p class="sub">Matières à travailler</p><div id="list"></div><div id="done"></div><div class="card ds" id="sync"><h3>Changer d'appareil</h3><p>Ta progression reste sur l'appareil utilisé. Copie-la ici, colle-la sur l'autre appareil, et les deux se fusionnent.</p><button class="btn sec" id="exp" style="margin-top:0">Copier ma progression</button><textarea id="imp" rows="3" placeholder="Colle ici la progression copiée sur l'autre appareil" style="width:100%;margin-top:10px;padding:10px;border:1px solid var(--line);border-radius:10px;font-size:13px;box-sizing:border-box"></textarea><button class="btn sec" id="impb">Importer et fusionner</button><p id="smsg" style="margin:10px 0 0"></p></div></div>
 <script src="ds.js"></script>
 <script>window.QZS={};</script>
 <script src="data/procedes-fabrication.js"></script><script>QZS[QUIZ.id]=QUIZ;</script>
@@ -50,4 +50,29 @@ function render(){
   D.querySelectorAll('[data-r]').forEach(b=>b.onclick=()=>{set(get().filter(x=>x!==b.dataset.r));render()});
 }
 render();
+const SK=['gb-dsblanc-v1','thermo-dsblanc-v1','dsPasses'];
+function syncKeys(){const k=[];for(let i=0;i<localStorage.length;i++){const n=localStorage.key(i);if(n.indexOf('dsScores:')===0||SK.indexOf(n)>=0)k.push(n)}return k}
+function exportAll(){const o={};syncKeys().forEach(k=>{o[k]=localStorage.getItem(k)});return 'QDS1:'+btoa(unescape(encodeURIComponent(JSON.stringify(o))))}
+function better(a,b){if(!b)return a;if(!a)return b;if(a.streak!==b.streak)return a.streak>b.streak?a:b;return a.seen>=b.seen?a:b}
+function mergeKey(k,loc,inc){
+  let a,b;try{a=JSON.parse(loc||'null')}catch(e){a=null}try{b=JSON.parse(inc||'null')}catch(e){b=null}
+  if(a==null)return b;if(b==null)return a;
+  if(k==='dsPasses')return Array.from(new Set([].concat(a,b)));
+  if(k.indexOf('dsScores:')===0){const o=Object.assign({},a);Object.keys(b).forEach(q=>{o[q]=Math.max(o[q]||0,b[q]||0)});return o}
+  const m=Object.assign({},a.mast||{});Object.keys(b.mast||{}).forEach(q=>{m[q]=better(m[q],b.mast[q])});
+  const seen={},h=[];(a.hist||[]).concat(b.hist||[]).forEach(x=>{const id=x.d+'|'+x.l+'|'+x.n;if(!seen[id]){seen[id]=1;h.push(x)}});
+  return Object.assign({},a,{mast:m,hist:h.slice(0,20)});
+}
+function importAll(txt){
+  txt=(txt||'').trim();if(txt.indexOf('QDS1:')!==0)throw new Error('format');
+  const o=JSON.parse(decodeURIComponent(escape(atob(txt.slice(5)))));let n=0;
+  Object.keys(o).forEach(k=>{if(k.indexOf('dsScores:')!==0&&SK.indexOf(k)<0)return;const v=mergeKey(k,localStorage.getItem(k),o[k]);localStorage.setItem(k,JSON.stringify(v));n++});
+  return n;
+}
+function say(t,ok){const e=document.getElementById('smsg');e.textContent=t;e.style.color=ok?'var(--ok,#2e9d5b)':'var(--ko,#d64545)'}
+document.getElementById('exp').onclick=()=>{const c=exportAll();const ta=document.getElementById('imp');
+  const done=()=>say('Progression copiée. Colle-la sur l\'autre appareil.',true);
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(c).then(done,()=>{ta.value=c;ta.select();say('Copie le texte du champ ci-dessous.',true)})}
+  else{ta.value=c;ta.select();say('Copie le texte du champ ci-dessous.',true)}};
+document.getElementById('impb').onclick=()=>{try{const n=importAll(document.getElementById('imp').value);document.getElementById('imp').value='';say('Progression fusionnée ('+n+' éléments).',true);render()}catch(e){say('Texte non reconnu : copie-le de nouveau depuis l\'autre appareil.',false)}};
 </script></body></html>
